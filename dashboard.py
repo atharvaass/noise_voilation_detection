@@ -4,7 +4,7 @@ import sounddevice as sd
 import numpy as np
 import cv2
 from ultralytics import YOLO
-from beamforming import estimate_direction
+from gcc_phat_circular_test import estimate_direction
 
 # -------------------------------
 # PAGE CONFIGURATION

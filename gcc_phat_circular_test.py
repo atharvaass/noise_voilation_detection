@@ -32,11 +32,17 @@ def gcc_phat(sig1, sig2, fs, max_tau):
     SIG2 = np.fft.rfft(sig2, n=n)
 
     R = SIG1 * np.conj(SIG2)
-    R /= np.abs(R) + 1e-10
+    R /= np.abs(R) ** 0.7 + 1e-10
 
-    cc = np.fft.irfft(R, n=n)
+    # keep only the band where vehicle sound is strong and the array
+    # does not alias (spacing ~7-10 cm -> below ~2.5 kHz)
+    freqs = np.fft.rfftfreq(n, 1 / fs)
+    R[(freqs < 200) | (freqs > 2500)] = 0
 
-    max_shift = int(np.ceil(max_tau * fs)) + 2
+    up = 8   # finer delay resolution than whole samples
+    cc = np.fft.irfft(R, n=n * up)
+
+    max_shift = int(np.ceil(max_tau * fs * up)) + 2 * up
 
     cc = np.concatenate((
         cc[-max_shift:],
@@ -45,9 +51,7 @@ def gcc_phat(sig1, sig2, fs, max_tau):
 
     shift = np.argmax(np.abs(cc)) - max_shift
 
-    delay = -shift / fs
-
-    return delay
+    return -shift / (fs * up)
 
 
 # ==========================================
